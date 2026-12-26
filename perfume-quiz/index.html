@@ -1,0 +1,79 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Perfume Finder Quiz — Free Seller Tools</title><meta name="description" content="Answer five questions and get three matching perfume styles with notes. A free demo quiz for fragrance and beauty sellers. No signup, nothing saved.">
+<link rel="stylesheet" href="../style.css"></head><body><div class="wrap">
+<header><h1>Perfume Finder Quiz</h1><p class="sub">Not sure which scent suits you? Answer five quick questions and get three matching perfume styles. No signup, nothing saved.</p></header>
+<div class="card" id="quizCard">
+<p class="note" id="progress"></p>
+<h2 id="question"></h2>
+<div id="options"></div>
+<button class="secondary" id="backBtn" type="button" style="display:none">Back</button>
+</div>
+<div class="result" id="result" aria-live="polite"></div>
+<footer>Built by Asjad Farooq — Shopify Store Designer · <a href="../">All free tools</a></footer>
+</div>
+<script>
+var QUESTIONS=[
+{q:"Who is this perfume for?",options:["For me","For a man","For a woman","A gift for someone"]},
+{q:"Which scent family do you like most?",options:["Fresh & citrus","Sweet & warm","Floral","Woody & deep","Spicy & bold"]},
+{q:"Where will it mostly be worn?",options:["Every day / office","Evenings & events","Special occasions","All the time"]},
+{q:"How strong should it be?",options:["Light and close","Medium","Strong — people should notice"]},
+{q:"What budget feels right?",options:["Budget friendly","Mid range","Premium"]}
+];
+var STYLES={
+"Fresh & citrus":[["Citrus Fresh","Bergamot, lemon and neroli. Clean and bright, easy to wear daily."],["Aqua Marine","Sea salt, grapefruit and sage. Cool and refreshing, like a sea breeze."],["Green Tea Fresh","Green tea, mint and musk. Light, calm and office friendly."]],
+"Sweet & warm":[["Vanilla Amber","Vanilla, amber and tonka. Warm, cosy and long lasting."],["Caramel Gourmand","Caramel, coffee and vanilla. Sweet and noticeable in the evening."],["Honey Musk","Honey, white flowers and musk. Soft sweetness that stays close."]],
+"Floral":[["Rose Peony","Rose, peony and lychee. Romantic and elegant."],["Jasmine Bloom","Jasmine, tuberose and sandalwood. Rich white flowers, very feminine."],["Powdery Iris","Iris, violet and powdery musk. Clean, soft and classy."]],
+"Woody & deep":[["Oud Wood","Oud, sandalwood and amber. Deep, rich and long lasting."],["Cedar Leather","Cedar, leather and vetiver. Dry, confident and masculine."],["Sandal Musk","Sandalwood, cardamom and musk. Smooth and warm without being heavy."]],
+"Spicy & bold":[["Spice Market","Cinnamon, clove and amber. Warm spice with real presence."],["Black Pepper Woods","Black pepper, cedar and patchouli. Sharp opening, deep dry down."],["Saffron Amber","Saffron, rose and amber. Luxurious and bold, made for evenings."]]
+};
+var step=0,answers=[],locked=false;
+function render(){
+ document.getElementById('progress').textContent='Question '+(step+1)+' of '+QUESTIONS.length;
+ document.getElementById('question').textContent=QUESTIONS[step].q;
+ var box=document.getElementById('options');box.innerHTML='';
+ QUESTIONS[step].options.forEach(function(opt){
+  var b=document.createElement('button');b.type='button';b.className='opt';b.textContent=opt;
+  b.addEventListener('click',function(){choose(opt);});
+  box.appendChild(b);
+ });
+ document.getElementById('backBtn').style.display=step>0?'inline-block':'none';
+}
+function choose(opt){
+ if(locked)return;locked=true;
+ answers[step]=opt;
+ setTimeout(function(){
+  locked=false;
+  if(step<QUESTIONS.length-1){step++;render();}
+  else showResults();
+ },250);
+}
+document.getElementById('backBtn').addEventListener('click',function(){
+ if(locked||step===0)return;step--;render();
+});
+function matchesFor(a){
+ var family=a[1]||"Fresh & citrus";
+ return STYLES[family]||STYLES["Fresh & citrus"];
+}
+function showResults(){
+ document.getElementById('quizCard').style.display='none';
+ var m=matchesFor(answers),out=document.getElementById('result');
+ var html='<h2>Your three matches</h2><p>Based on: '+answers.join(' · ')+'</p>';
+ m.forEach(function(s,i){html+='<div class="card"><b>'+(i+1)+'. '+s[0]+'</b><p>'+s[1]+'</p><p class="note">Best for: '+answers[2].toLowerCase()+' · Strength: '+answers[3].toLowerCase()+' · Budget: '+answers[4].toLowerCase()+'</p></div>';});
+ html+='<label>Seller WhatsApp number (with country code)</label><input id="sellerNum" inputmode="tel" placeholder="60123456789">'
+ +'<button type="button" id="orderBtn">Order on WhatsApp</button>'
+ +'<button class="secondary" type="button" id="againBtn">Take the quiz again</button>';
+ out.innerHTML=html;out.style.display='block';out.scrollIntoView({behavior:'smooth'});
+ document.getElementById('orderBtn').addEventListener('click',function(){
+  var num=document.getElementById('sellerNum').value.replace(/\D/g,'');
+  if(num.length<7){alert('Enter the seller WhatsApp number with country code first.');return;}
+  var msg='Hi, I took the Perfume Finder Quiz. My matches were: '+m.map(function(s){return s[0];}).join(', ')+'. I would like to order / know the price.';
+  window.open('https://wa.me/'+num+'?text='+encodeURIComponent(msg),'_blank');
+ });
+ document.getElementById('againBtn').addEventListener('click',function(){
+  step=0;answers=[];out.style.display='none';
+  document.getElementById('quizCard').style.display='block';render();
+ });
+}
+render();
+if(typeof module!=='undefined')module.exports={matchesFor:matchesFor,QUESTIONS:QUESTIONS,STYLES:STYLES};
+</script></body></html>

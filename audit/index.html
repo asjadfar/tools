@@ -1,0 +1,53 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Shopify Store Audit Checker — Free Seller Tools</title><meta name="description" content="Answer 32 yes/no questions and get a Shopify store score out of 100, section scores and your top 5 fixes. No signup, nothing saved.">
+<link rel="stylesheet" href="../style.css"></head><body><div class="wrap">
+<header><h1>Shopify Store Audit Checker</h1><p class="sub">Answer 32 simple yes/no questions about your store. You will get a score out of 100, a score for each section, and your top 5 fixes in priority order. No signup, nothing saved.</p></header>
+<form id="auditForm"></form>
+<button id="scoreBtn" type="button">Get my score</button>
+<div class="result" id="result" aria-live="polite"></div>
+<footer>Built by Asjad Farooq — Shopify Store Designer · <a href="../">All free tools</a></footer>
+</div>
+<script>
+var SECTIONS=[
+["Homepage",["Does your homepage say clearly, in the first screen, what you sell and who it is for?","Is there a clear shop-now button visible without scrolling?","Do your best-selling products appear on the homepage?","Are prices visible on homepage product cards?","Does the homepage load quickly on a phone (under about 3 seconds)?","Is there a search bar that is easy to find?","Does the homepage show any trust signal (reviews, delivery promise, payment icons)?"]],
+["Product pages",["Do product photos show the product clearly from more than one angle?","Is the price shown next to the buy button, with any discount clear?","Does the description answer size, material/ingredients and what is included?","Are delivery time and delivery cost mentioned on the product page?","Is there an obvious add-to-cart or buy-now button without scrolling far?","Are customer reviews shown on the product page?","Are variants (size, colour, scent) easy to choose on a phone?"]],
+["Trust",["Is there an About page or a short story about the business?","Are contact details (email or WhatsApp) easy to find?","Are real customer reviews visible somewhere in the store?","Are payment methods shown before checkout?","Is there a clear returns or exchange policy?","Does the store have a custom domain (not only a myshopify.com address)?"]],
+["Shipping & returns",["Is the delivery charge shown before the final checkout step?","Is the delivery time (in days) stated clearly?","Do you offer cash on delivery or another local payment option if your customers expect it?","Is free delivery offered above a clear order value, or is it explained why not?","Can a customer easily find how to return or exchange an item?","Do order confirmation messages tell the customer what happens next?"]],
+["Mobile checkout",["Have you completed a full test order on your own phone?","Are buttons and links big enough to tap easily on a phone?","Does checkout ask only for information you really need?","Can customers check out as guests, without creating an account?","Are wallet payments (Apple Pay / Google Pay / local wallets) enabled if available?","Does the cart clearly show the total, including delivery, before payment?"]]
+];
+var form=document.getElementById('auditForm'),idx=0;
+SECTIONS.forEach(function(sec,si){
+ var card=document.createElement('div');card.className='card';
+ var h=document.createElement('h2');h.textContent=sec[0];card.appendChild(h);
+ sec[1].forEach(function(q){
+  var d=document.createElement('div');d.className='q';
+  d.innerHTML='<p>'+(idx+1)+'. '+q+'</p><span class="yn"><label><input type="radio" name="q'+idx+'" value="1"> Yes</label><label><input type="radio" name="q'+idx+'" value="0"> No</label></span>';
+  card.appendChild(d);idx++;
+ });
+ form.appendChild(card);
+});
+function computeScore(answers){
+ var total=answers.length,yes=answers.reduce(function(a,b){return a+b},0);
+ var pos=0,sections=[],fixes=[];
+ SECTIONS.forEach(function(sec){
+  var n=sec[1].length,slice=answers.slice(pos,pos+n);
+  var y=slice.reduce(function(a,b){return a+b},0);
+  sections.push({name:sec[0],yes:y,total:n,pct:Math.round(y/n*100)});
+  sec[1].forEach(function(q,i){if(slice[i]===0)fixes.push({section:sec[0],q:q,sectionPct:y/n});});
+  pos+=n;
+ });
+ fixes.sort(function(a,b){return a.sectionPct-b.sectionPct});
+ return {score:Math.round(yes/total*100),yes:yes,total:total,sections:sections,fixes:fixes.slice(0,5)};
+}
+document.getElementById('scoreBtn').addEventListener('click',function(){
+ var answers=[],missing=0;
+ for(var i=0;i<32;i++){var el=form.querySelector('input[name="q'+i+'"]:checked');if(!el){missing++;answers.push(0);}else answers.push(parseInt(el.value,10));}
+ var r=computeScore(answers),out=document.getElementById('result');
+ var html='<div class="big">'+r.score+' / 100</div><p>'+r.yes+' of '+r.total+' checks passing.'+(missing?' ('+missing+' unanswered counted as No.)':'')+'</p>';
+ r.sections.forEach(function(s){html+='<p><b>'+s.name+': '+s.pct+'%</b> ('+s.yes+'/'+s.total+')</p><div class="bar"><i style="width:'+s.pct+'%"></i></div>';});
+ if(r.fixes.length){html+='<h3>Your top '+r.fixes.length+' fixes</h3><ol>';r.fixes.forEach(function(f){html+='<li><b>'+f.section+':</b> '+f.q.replace(/^Does |^Is |^Are |^Do |^Can |^Have /,'Fix this — ')+'</li>';});html+='</ol>';}
+ else html+='<p>Every check passed. Keep testing on a real phone and watch your conversion rate.</p>';
+ out.innerHTML=html;out.style.display='block';out.scrollIntoView({behavior:'smooth'});
+});
+if(typeof module!=='undefined')module.exports={computeScore:computeScore,SECTIONS:SECTIONS};
+</script></body></html>

@@ -1,0 +1,70 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>WhatsApp Order Link Generator — Free Seller Tools</title><meta name="description" content="Create a tap-to-order WhatsApp link with a ready-made message and QR code for your shop. No signup, nothing saved.">
+<link rel="stylesheet" href="../style.css"></head><body><div class="wrap">
+<header><h1>WhatsApp Order Link Generator</h1><p class="sub">Customers tap the link, WhatsApp opens with the order message already written, and they just press send. No signup, nothing saved.</p></header>
+<div class="card">
+<div class="grid">
+<div><label>Country code (e.g. 60, 92, 1)</label><input id="cc" inputmode="numeric" placeholder="60"></div>
+<div><label>WhatsApp number</label><input id="phone" inputmode="tel" placeholder="012-345 6789"></div>
+<div><label>Shop name</label><input id="shop" placeholder="Your Shop"></div>
+<div><label>Product</label><input id="product" placeholder="Product name"></div>
+<div><label>Price (optional)</label><input id="price" placeholder="RM149"></div>
+<div><label>Quantity</label><input id="qty" type="number" min="1" value="1"></div>
+</div>
+<label>Message type</label>
+<select id="type"><option value="order">Place an order</option><option value="cod">Cash on delivery order</option><option value="question">Ask a question</option></select>
+<button id="genBtn" type="button">Create my link</button>
+</div>
+<div class="result" id="result" aria-live="polite">
+<label>Your WhatsApp link</label><textarea id="linkOut" rows="3" readonly></textarea>
+<button class="secondary" id="copyBtn" type="button">Copy link</button>
+<a class="btn" id="testBtn" href="#" target="_blank" rel="noopener">Test it on WhatsApp</a>
+<div id="qrcode"></div>
+<p class="note">Print the QR code on packaging or put the link in your bio and ads.</p>
+</div>
+<footer>Built by Asjad Farooq — Shopify Store Designer · <a href="../">All free tools</a></footer>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+function normalizePhone(cc,phone){
+ var p=String(phone||'').replace(/\D/g,'');
+ var c=String(cc||'').replace(/\D/g,'');
+ if(p.indexOf('00')===0)p=p.slice(2);
+ if(c&&p.indexOf(c)===0&&p.length>c.length+6)return p;
+ if(p.charAt(0)==='0')p=p.slice(1);
+ if(c)p=c+p;
+ return p;
+}
+function buildMessage(v){
+ var item=v.product||'this product';
+ var price=v.price?' ('+v.price+')':'';
+ var shop=v.shop?' '+v.shop:'';
+ if(v.type==='cod')return 'Hi'+shop+', I would like to order '+v.qty+' x '+item+price+' with cash on delivery. My name and address are:';
+ if(v.type==='question')return 'Hi'+shop+', I have a question about '+item+price+'.';
+ return 'Hi'+shop+', I would like to order '+v.qty+' x '+item+price+'. My name and address are:';
+}
+function buildLink(v){
+ var num=normalizePhone(v.cc,v.phone);
+ return 'https://wa.me/'+num+'?text='+encodeURIComponent(buildMessage(v));
+}
+document.getElementById('genBtn').addEventListener('click',function(){
+ var v={cc:document.getElementById('cc').value,phone:document.getElementById('phone').value,
+ shop:document.getElementById('shop').value.trim(),product:document.getElementById('product').value.trim(),
+ price:document.getElementById('price').value.trim(),qty:document.getElementById('qty').value||'1',
+ type:document.getElementById('type').value};
+ var num=normalizePhone(v.cc,v.phone);
+ if(num.length<7||num.length>15){alert('Please enter a valid WhatsApp number with country code.');return;}
+ var link=buildLink(v);
+ document.getElementById('linkOut').value=link;
+ document.getElementById('testBtn').href=link;
+ var qr=document.getElementById('qrcode');qr.innerHTML='';
+ if(typeof QRCode!=='undefined')new QRCode(qr,{text:link,width:220,height:220});
+ var out=document.getElementById('result');out.style.display='block';out.scrollIntoView({behavior:'smooth'});
+});
+document.getElementById('copyBtn').addEventListener('click',function(){
+ var t=document.getElementById('linkOut');t.select();
+ if(navigator.clipboard)navigator.clipboard.writeText(t.value);else document.execCommand('copy');
+ this.textContent='Copied';
+});
+if(typeof module!=='undefined')module.exports={normalizePhone:normalizePhone,buildMessage:buildMessage,buildLink:buildLink};
+</script></body></html>

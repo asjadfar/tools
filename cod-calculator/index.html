@@ -1,0 +1,54 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>COD Profit Calculator — Free Seller Tools</title><meta name="description" content="Calculate real cash-on-delivery profit per delivered order after returns, delivery, COD fees and ad cost. No signup, nothing saved.">
+<link rel="stylesheet" href="../style.css"></head><body><div class="wrap">
+<header><h1>COD Profit Calculator</h1><p class="sub">Profit per order placed can fool you. This works out profit per <b>delivered</b> order, with refusals and returns already inside the numbers. No signup, nothing saved.</p></header>
+<div class="card">
+<label>Currency symbol</label><input id="cur" value="RM">
+<div class="grid">
+<div><label>Selling price (per order)</label><input id="price" type="number" min="0" step="any" value="149"></div>
+<div><label>Product cost (per order)</label><input id="product" type="number" min="0" step="any" value="60"></div>
+<div><label>Packaging cost (per order)</label><input id="packaging" type="number" min="0" step="any" value="3"></div>
+<div><label>Delivery cost (one way, per order)</label><input id="delivery" type="number" min="0" step="any" value="10"></div>
+<div><label>COD fee (per delivered order)</label><input id="codfee" type="number" min="0" step="any" value="4"></div>
+<div><label>Return / refusal rate (%)</label><input id="rate" type="number" min="0" max="100" step="any" value="20"></div>
+<div><label>Ad cost (per order placed)</label><input id="ad" type="number" min="0" step="any" value="15"></div>
+</div>
+<button id="calcBtn" type="button">Calculate</button>
+<p class="note">How it counts, per 100 orders placed: revenue only from delivered orders; product, packaging, outward delivery and ad cost on all 100; return delivery on refused/returned parcels; COD fee only on delivered orders.</p>
+</div>
+<div class="result" id="result" aria-live="polite"></div>
+<footer>Built by Asjad Farooq — Shopify Store Designer · <a href="../">All free tools</a></footer>
+</div>
+<script>
+function codCalc(v){
+ var orders=100,returned=orders*v.rate/100,delivered=orders-returned;
+ var revenue=delivered*v.price;
+ var productCost=orders*(v.product+v.packaging);
+ var deliveryCost=orders*v.delivery+returned*v.delivery;
+ var codCost=delivered*v.codfee;
+ var adCost=orders*v.ad;
+ var profit=revenue-productCost-deliveryCost-codCost-adCost;
+ return {delivered:delivered,returned:returned,revenue:revenue,profit:profit,
+  margin:revenue?profit/revenue*100:0,
+  perDelivered:delivered?profit/delivered:0,
+  maxAd:(profit+adCost)/orders,
+  returnsCost:returned*v.delivery};
+}
+function fmt(n){return n.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});}
+document.getElementById('calcBtn').addEventListener('click',function(){
+ var g=function(id){return parseFloat(document.getElementById(id).value)||0;};
+ var cur=document.getElementById('cur').value||'';
+ var r=codCalc({price:g('price'),product:g('product'),packaging:g('packaging'),delivery:g('delivery'),codfee:g('codfee'),rate:Math.min(100,Math.max(0,g('rate'))),ad:g('ad')});
+ var out=document.getElementById('result');
+ out.innerHTML='<div class="grid">'
+ +'<div class="stat">Profit per 100 orders<b>'+cur+fmt(r.profit)+'</b></div>'
+ +'<div class="stat">Profit margin<b>'+r.margin.toFixed(1)+'%</b></div>'
+ +'<div class="stat">Profit per delivered order<b>'+cur+fmt(r.perDelivered)+'</b></div>'
+ +'<div class="stat">Maximum ad cost per order placed<b>'+cur+fmt(r.maxAd)+'</b></div>'
+ +'<div class="stat">Delivered / returned (of 100)<b>'+r.delivered.toFixed(0)+' / '+r.returned.toFixed(0)+'</b></div>'
+ +'<div class="stat">Return delivery cost<b>'+cur+fmt(r.returnsCost)+'</b></div></div>'
+ +'<p>'+(r.profit>=0?'At these numbers the product makes money. Keep ad cost per order placed under '+cur+fmt(r.maxAd)+' to stay profitable.':'At these numbers the product loses money. Raise the price, cut costs, reduce refusals, or lower ad cost below '+cur+fmt(r.maxAd)+' per order placed.')+'</p>';
+ out.style.display='block';out.scrollIntoView({behavior:'smooth'});
+});
+if(typeof module!=='undefined')module.exports={codCalc:codCalc};
+</script></body></html>
